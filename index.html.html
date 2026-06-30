@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STEAM Day Registration</title>
+<style>
+:root{
+  --ink:#1C2430;
+  --paper:#F7F4EC;
+  --paper-2:#EFEAE0;
+  --navy:#1F3354;
+  --navy-deep:#16243C;
+  --gold:#C9952C;
+  --gold-soft:#E8C77A;
+  --green:#2E6B4F;
+  --red:#A8413A;
+  --line:#D8D2C2;
+  --white:#FFFFFF;
+  --shadow: 0 8px 24px rgba(22,36,60,0.10);
+  --radius: 14px;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+@font-face{
+  font-family:'Fraunces';
+  src: local('Georgia');
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height:100vh;
+}
+
+/* === topbar / masthead === */
+.masthead{
+  background: linear-gradient(135deg, var(--navy-deep), var(--navy) 70%);
+  color: var(--paper);
+  padding: 28px 24px 64px;
+  position: relative;
+  overflow: hidden;
+}
+.masthead::after{
+  content:"";
+  position:absolute;
+  right:-60px; top:-60px;
+  width:240px; height:240px;
+  border-radius:50%;
+  background: radial-gradient(circle, rgba(201,149,44,0.35), transparent 70%);
+}
+.masthead-inner{
+  max-width: 1080px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.eyebrow{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  margin: 0 0 10px;
+}
+h1.masthead-title{
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(28px, 4.5vw, 42px);
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+}
+.masthead-sub{
+  font-size: 14.5px;
+  color: rgba(247,244,236,0.78);
+  max-width: 540px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* === shell / layout === */
+.shell{
+  max-width: 1080px;
+  margin: -40px auto 60px;
+  padding: 0 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.card{
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+
+/* === dashboard === */
+.dashboard{
+  display: grid;
+  grid-template-columns: 1.1fr 2fr;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+@media (max-width: 760px){
+  .dashboard{ grid-template-columns: 1fr; }
+}
+
+.ring-card{
+  padding: 26px 22px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap: 10px;
+}
+.ring-wrap{ position:relative; width:148px; height:148px; }
+.ring-wrap svg{ transform: rotate(-90deg); }
+.ring-bg{ fill:none; stroke: var(--paper-2); stroke-width: 12; }
+.ring-fg{ fill:none; stroke: var(--gold); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+.ring-center{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.ring-pct{ font-family: var(--font-display); font-size: 30px; font-weight:600; color: var(--navy); line-height:1; }
+.ring-label{ font-family: var(--font-mono); font-size: 10px; letter-spacing:0.08em; text-transform:uppercase; color:#8A8470; margin-top:4px; }
+.ring-caption{ font-size: 13px; color:#5C5547; margin-top:2px; }
+.ring-caption b{ color: var(--ink); }
+
+.stat-grid{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.stat-box{
+  padding: 18px 16px;
+  display:flex; flex-direction:column; gap:6px;
+  justify-content:space-between;
+}
+.stat-num{ font-family: var(--font-display); font-size: 30px; font-weight:600; color: var(--navy); }
+.stat-tag{ font-family: var(--font-mono); font-size: 10px; letter-spacing:0.08em; text-transform:uppercase; color:#8A8470; }
+.stat-box.gold .stat-num{ color: var(--gold); }
+.stat-box.green .stat-num{ color: var(--green); }
+.stat-bar{
+  margin-top: 6px;
+  height: 4px; border-radius: 2px;
+  background: var(--paper-2);
+  overflow:hidden;
+}
+.stat-bar i{ display:block; height:100%; background: var(--gold); border-radius:2px; transition: width 0.5s ease; }
+
+.tools-row{
+  grid-column: 1 / -1;
+  display:flex; flex-wrap:wrap; gap:10px;
+  padding: 14px 16px;
+  align-items:center;
+  justify-content:space-between;
+}
+.tools-row .label{ font-family: var(--font-mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:#8A8470; margin-right:6px;}
+.btn-group{ display:flex; flex-wrap:wrap; gap:8px; }
+
+button, .btn{
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 9px 14px;
+  cursor:pointer;
+  transition: all 0.15s ease;
+}
+button:hover{ background: var(--paper-2); transform: translateY(-1px); }
+button:active{ transform: translateY(0); }
+button:focus-visible, input:focus-visible, select:focus-visible{
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+.btn-primary{ background: var(--navy); color: var(--white); border-color: var(--navy); }
+.btn-primary:hover{ background: var(--navy-deep); }
+.btn-gold{ background: var(--gold); color: var(--navy-deep); border-color: var(--gold); }
+.btn-gold:hover{ background: var(--gold-soft); }
+.btn-danger{ background:transparent; color: var(--red); border-color: var(--red); }
+.btn-danger:hover{ background: rgba(168,65,58,0.08); }
+.btn-sm{ padding:6px 10px; font-size:12px; }
+
+/* === tabs === */
+.tabs{
+  display:flex; gap:6px;
+  margin: 26px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.tab{
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 10px 4px;
+  margin-right: 22px;
+  background:none; border:none;
+  color:#8A8470;
+  cursor:pointer;
+  border-bottom: 2px solid transparent;
+  border-radius:0;
+}
+.tab.active{ color: var(--navy); border-bottom-color: var(--gold); }
+.tab:hover{ color:var(--navy); background:none; transform:none; }
+
+.panel{ display:none; }
+.panel.active{ display:block; }
+
+/* === register panel === */
+.section-title{
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight:600;
+  margin: 0 0 4px;
+  color: var(--navy);
+}
+.section-sub{
+  font-size: 13px;
+  color:#5C5547;
+  margin: 0 0 18px;
+}
+
+.search-wrap{ position:relative; margin-bottom: 18px; }
+.search-wrap input[type=text]{
+  width:100%;
+  padding: 13px 16px;
+  font-size: 15px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-family: var(--font-body);
+}
+.search-wrap input[type=text]:focus{ background: var(--white); border-color: var(--navy); outline:none; }
+
+.suggestions{
+  position:absolute;
+  top: calc(100% + 6px);
+  left:0; right:0;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  max-height: 280px;
+  overflow-y:auto;
+  z-index: 20;
+  display:none;
+}
+.suggestions.show{ display:block; }
+.suggestion-item{
+  padding: 11px 16px;
+  cursor:pointer;
+  border-bottom: 1px solid var(--paper-2);
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+}
+.suggestion-item:last-child{ border-bottom:none; }
+.suggestion-item:hover, .suggestion-item.kbd-active{ background: var(--paper); }
+.suggestion-name{ font-weight:600; font-size:14px; }
+.suggestion-meta{ font-size:11px; color:#8A8470; font-family: var(--font-mono); }
+.suggestion-status{
+  font-size: 10px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+  white-space:nowrap;
+}
+.suggestion-status.open{ background: rgba(46,107,79,0.12); color: var(--green); }
+.suggestion-status.taken{ background: rgba(168,65,58,0.12); color: var(--red); }
+.no-results{ padding: 16px; color:#8A8470; font-size: 13px; text-align:center; }
+
+.selected-banner{
+  display:flex; justify-content:space-between; align-items:center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.selected-banner.hidden{ display:none; }
+.selected-banner .who{ font-weight:600; font-size:15px; }
+.selected-banner .meta{ font-size:12px; color:#8A8470; font-family: var(--font-mono); margin-top:2px; }
+
+.form-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 640px){ .form-grid{ grid-template-columns: 1fr; } }
+
+.field{ display:flex; flex-direction:column; gap:6px; }
+.field.full{ grid-column: 1 / -1; }
+.field label{
+  font-size: 12px;
+  font-weight:600;
+  color: var(--ink);
+}
+.field label .opt{ font-weight:400; color:#8A8470; font-size:11px; }
+.field input[type=text], .field input[type=tel], .field input[type=email], .field select{
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 14px;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+.field input:disabled{ background: var(--paper-2); color:#8A8470; }
+.field input:focus, .field select:focus{ background:var(--white); border-color: var(--navy); outline:none; }
+.field .err{ font-size:11px; color: var(--red); min-height: 14px; }
+
+.alert{
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  margin-bottom: 16px;
+  display:flex; gap:10px; align-items:flex-start;
+  display:none;
+}
+.alert.show{ display:flex; }
+.alert.error{ background: rgba(168,65,58,0.08); color: var(--red); border:1px solid rgba(168,65,58,0.25); }
+.alert.success{ background: rgba(46,107,79,0.08); color: var(--green); border:1px solid rgba(46,107,79,0.25); }
+.alert b{ font-weight:700; }
+
+.submit-row{ margin-top: 6px; display:flex; gap:10px; align-items:center; }
+.submit-row button{ padding: 12px 22px; font-size:14px; }
+.submit-row .hint{ font-size:12px; color:#8A8470; }
+
+/* === table panel === */
+.table-tools{ display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
+.table-tools input{ flex:1; min-width:200px; padding:10px 13px; border-radius:8px; border:1px solid var(--line); background:var(--paper); font-size:14px; }
+.table-tools select{ padding:10px 13px; border-radius:8px; border:1px solid var(--line); background:var(--paper); font-size:13px; }
+.table-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius: 10px; }
+table{ width:100%; border-collapse: collapse; font-size: 13px; }
+thead th{
+  text-align:left; padding: 11px 14px;
+  background: var(--paper-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px; letter-spacing:0.05em; text-transform:uppercase; color:#5C5547;
+  position: sticky; top:0;
+  border-bottom: 1px solid var(--line);
+}
+tbody td{ padding: 11px 14px; border-bottom: 1px solid var(--paper-2); }
+tbody tr:last-child td{ border-bottom:none; }
+tbody tr:hover{ background: var(--paper); }
+.pill{ font-size:10.5px; font-family: var(--font-mono); text-transform:uppercase; padding: 3px 9px; border-radius: 20px; display:inline-block; }
+.pill.reg{ background: rgba(46,107,79,0.12); color: var(--green); }
+.pill.not{ background: rgba(168,65,58,0.10); color: var(--red); }
+.row-count{ font-size:12px; color:#8A8470; margin-top:10px; }
+
+/* === footer note === */
+.foot-note{
+  max-width: 1080px; margin: 30px auto 50px; padding: 0 24px;
+  font-size: 12px; color:#8A8470; line-height:1.6;
+}
+.foot-note code{ background: var(--paper-2); padding:1px 5px; border-radius:4px; font-family: var(--font-mono); }
+
+::-webkit-scrollbar{ width:8px; height:8px; }
+::-webkit-scrollbar-thumb{ background: var(--line); border-radius:4px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition: none !important; animation: none !important; }
+}
+
+.toast{
+  position: fixed; bottom: 24px; left:50%; transform: translateX(-50%) translateY(20px);
+  background: var(--navy-deep); color: var(--white);
+  padding: 12px 20px; border-radius: 10px; font-size: 13px;
+  box-shadow: var(--shadow);
+  opacity:0; pointer-events:none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 100;
+  display:flex; align-items:center; gap:8px;
+}
+.toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+.toast.error{ background: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Student Registration &middot; Live Roll</p>
+    <h1 class="masthead-title">STEAM Day Registration</h1>
+    <p class="masthead-sub">Search your name from the official attendance list to register. Each student may register once. The roll updates live below as students check in.</p>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- DASHBOARD -->
+  <div class="dashboard">
+    <div class="card ring-card">
+      <div class="ring-wrap">
+        <svg width="148" height="148" viewBox="0 0 148 148">
+          <circle class="ring-bg" cx="74" cy="74" r="62"></circle>
+          <circle class="ring-fg" id="ringFg" cx="74" cy="74" r="62" stroke-dasharray="389.6" stroke-dashoffset="389.6"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct" id="ringPct">0%</div>
+          <div class="ring-label">Complete</div>
+        </div>
+      </div>
+      <div class="ring-caption">Registered: <b id="capRegistered">0</b> of <b id="capTotal">0</b> students</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat-box">
+        <div><span class="stat-tag">Total Eligible</span></div>
+        <div class="stat-num" id="statTotal">0</div>
+      </div>
+      <div class="card stat-box green">
+        <div><span class="stat-tag">Registered</span></div>
+        <div class="stat-num" id="statRegistered">0</div>
+        <div class="stat-bar"><i id="statBarReg" style="width:0%"></i></div>
+      </div>
+      <div class="card stat-box gold">
+        <div><span class="stat-tag">Remaining</span></div>
+        <div class="stat-num" id="statRemaining">0</div>
+        <div class="stat-bar"><i id="statBarRem" style="width:100%"></i></div>
+      </div>
+
+      <div class="card tools-row">
+        <div><span class="label">Data tools</span></div>
+        <div class="btn-group">
+          <button class="btn-sm" id="exportCsvBtn">Export CSV</button>
+          <button class="btn-sm" id="exportPdfBtn">Export PDF</button>
+          <button class="btn-sm" id="importBtn">Import backup</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none">
+          <button class="btn-sm btn-danger" id="resetBtn">Reset all data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="register">Register</button>
+    <button class="tab" data-tab="roll">Full roll &amp; status</button>
+  </div>
+
+  <!-- REGISTER PANEL -->
+  <div class="panel active card" id="panel-register" style="padding:26px;">
+    <h2 class="section-title">Find your name</h2>
+    <p class="section-sub">Start typing your full name. Only names on the official list can register.</p>
+
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Type your name..." autocomplete="off">
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <div class="selected-banner hidden" id="selectedBanner">
+      <div>
+        <div class="who" id="selectedWho">&mdash;</div>
+        <div class="meta" id="selectedMeta">&mdash;</div>
+      </div>
+      <button class="btn-sm" id="clearSelection">Change</button>
+    </div>
+
+    <div class="alert error" id="formError"><span>&#9888;</span><span id="formErrorText"></span></div>
+    <div class="alert success" id="formSuccess"><span>&#10003;</span><span id="formSuccessText"></span></div>
+
+    <form id="regForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Full name</label>
+          <input type="text" id="fFullName" disabled placeholder="Select your name above">
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <input type="text" id="fGender" disabled placeholder="Auto-filled">
+        </div>
+        <div class="field">
+          <label>School / College</label>
+          <input type="text" id="fSchool" disabled placeholder="Auto-filled">
+        </div>
+
+        <div class="field">
+          <label>Phone number <span class="opt">required</span></label>
+          <input type="tel" id="fPhone" placeholder="e.g. 0991 234 567" required>
+          <div class="err" id="errPhone"></div>
+        </div>
+        <div class="field">
+          <label>WhatsApp number <span class="opt">optional</span></label>
+          <input type="tel" id="fWhatsapp" placeholder="If different from phone">
+        </div>
+
+        <div class="field">
+          <label>Email <span class="opt">optional</span></label>
+          <input type="email" id="fEmail" placeholder="name@example.com">
+        </div>
+        <div class="field">
+          <label>Form / Year of study <span class="opt">optional</span></label>
+          <input type="text" id="fFormClass" placeholder="e.g. Form 4">
+        </div>
+
+        <div class="field">
+          <label>Emergency contact name <span class="opt">required</span></label>
+          <input type="text" id="fEmName" placeholder="Parent / guardian name" required>
+          <div class="err" id="errEmName"></div>
+        </div>
+        <div class="field">
+          <label>Emergency contact phone <span class="opt">required</span></label>
+          <input type="tel" id="fEmPhone" placeholder="Parent / guardian phone" required>
+          <div class="err" id="errEmPhone"></div>
+        </div>
+
+        <div class="field">
+          <label>T-shirt size <span class="opt">optional</span></label>
+          <select id="fTshirt">
+            <option value="">Select size</option>
+            <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Dietary / medical notes <span class="opt">optional</span></label>
+          <input type="text" id="fNotes" placeholder="Allergies, conditions, etc.">
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="btn-primary" id="submitBtn">Complete registration</button>
+        <span class="hint">You can only register once. Choose your name carefully if it appears twice.</span>
+      </div>
+    </form>
+  </div>
+
+  <!-- ROLL PANEL -->
+  <div class="panel card" id="panel-roll" style="padding:26px;">
+    <h2 class="section-title">Full student roll</h2>
+    <p class="section-sub">Browse the entire official list and check registration status.</p>
+
+    <div class="table-tools">
+      <input type="text" id="rollSearch" placeholder="Search by name or school...">
+      <select id="rollFilter">
+        <option value="all">All students</option>
+        <option value="reg">Registered only</option>
+        <option value="not">Not registered only</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Gender</th><th>School</th><th>Status</th></tr>
+        </thead>
+        <tbody id="rollBody"></tbody>
+      </table>
+    </div>
+    <div class="row-count" id="rollCount"></div>
+  </div>
+
+</div>
+
+<div class="foot-note">
+  <b>Customizing this app:</b> the authorized student list lives in the <code>STUDENT_DATABASE</code> array near the top of the <code>&lt;script&gt;</code> block. Replace it with a new array of <code>{ id, name, gender, school }</code> objects to use a different roll. Registration data is stored in the browser's <code>localStorage</code> under the key <code>steam_registrations_v1</code> and survives page refreshes; use "Export CSV" or "Export PDF" before clearing browser data, and "Import backup" with a previously exported JSON file to restore it on another device.
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* =========================================================
+   1. STUDENT DATABASE  — replace this array to use a new roll
+   ========================================================= */
+const STUDENT_DATABASE = [{"name": "Joshua Mphombo", "gender": "Male", "school": "MKWICHI SECO SCHOOL", "id": 1}, {"name": "Blessings Kadamanja", "gender": "Male", "school": "MKWICHI SECO SCHOOL", "id": 2}, {"name": "Yamikan Namahala", "gender": "Male", "school": "MKWICHI SECO SCHOOL", "id": 3}, {"name": "Hope Singini", "gender": "Male", "school": "MKWICHI SECO SCHOOL", "id": 4}, {"name": "Emmanuel Chigamba", "gender": "Male", "school": "MKWICHI SECO SCHOOL", "id": 5}, {"name": "Mike Masangano", "gender": "Male", "school": "MKWICHI SECO SCHOOL", "id": 6}, {"name": "Brian Chapota", "gender": "Male", "school": "MKWICHI SECO SCHOOL", "id": 7}, {"name": "Miriam Justine", "gender": "Female", "school": "MKWICHI SECO SCHOOL", "id": 8}, {"name": "Victor Suruma", "gender": "Male", "school": "CHIPASULA SECO SCHOOL", "id": 9}, {"name": "Chisomo Mguda", "gender": "Male", "school": "CHIPASULA SECO SCHOOL", "id": 10}, {"name": "Mclean Madzi", "gender": "Male", "school": "CHIPASULA SECO SCHOOL", "id": 11}, {"name": "Lunia Davie", "gender": "Female", "school": "KACHUMBADZI CDSS", "id": 12}, {"name": "Noel Jemsom", "gender": "Male", "school": "KACHUMBADZI CDSS", "id": 13}, {"name": "Sadlack Edward", "gender": "Male", "school": "KACHUMBADZI CDSS", "id": 14}, {"name": "Shadreck Mizeck", "gender": "Male", "school": "KACHUMBADZI CDSS", "id": 15}, {"name": "Sophlet Lackson", "gender": "Female", "school": "KACHUMBADZI CDSS", "id": 16}, {"name": "Albert Jumpha", "gender": "Male", "school": "MATAPILA CDSS", "id": 17}, {"name": "Austen Chikhoswe", "gender": "Male", "school": "MATAPILA CDSS", "id": 18}, {"name": "Donat Amon", "gender": "Male", "school": "MATAPILA CDSS", "id": 19}, {"name": "Elida Banda", "gender": "Female", "school": "MATAPILA CDSS", "id": 20}, {"name": "Francis Sifoliano", "gender": "Male", "school": "MATAPILA CDSS", "id": 21}, {"name": "GrIvess Chitsulo", "gender": "Male", "school": "MATAPILA CDSS", "id": 22}, {"name": "Imbozini Mackdnald", "gender": "Male", "school": "MATAPILA CDSS", "id": 23}, {"name": "Jeremiah Sapezeka", "gender": "Male", "school": "MATAPILA CDSS", "id": 24}, {"name": "Maria Keliat", "gender": "Female", "school": "MATAPILA CDSS", "id": 25}, {"name": "Maureen Kalambule", "gender": "Female", "school": "MATAPILA CDSS", "id": 26}, {"name": "Pricess Lestar", "gender": "Female", "school": "MATAPILA CDSS", "id": 27}, {"name": "Tamala Banda", "gender": "Female", "school": "MATAPILA CDSS", "id": 28}, {"name": "Mayamiko Chindodo", "gender": "Male", "school": "MKHOSI CDSS", "id": 29}, {"name": "Mercy Yesaya", "gender": "Female", "school": "MKHOSI CDSS", "id": 30}, {"name": "Peter James", "gender": "Male", "school": "MKHOSI CDSS", "id": 31}, {"name": "Rose Kaufa", "gender": "Female", "school": "MKHOSI CDSS", "id": 32}, {"name": "Dickson Mwase", "gender": "Male", "school": "MKHOSI CDSS", "id": 33}, {"name": "Deborah Nyombiro", "gender": "Female", "school": "MKHOSI CDSS", "id": 34}, {"name": "Charity Eliphat", "gender": "Female", "school": "MKHOSI CDSS", "id": 35}, {"name": "Bongan Chikhadwe", "gender": "Male", "school": "MKHOSI CDSS", "id": 36}, {"name": "Berther John", "gender": "Female", "school": "MKHOSI CDSS", "id": 37}, {"name": "Ackson Ackim Lickson", "gender": "Male", "school": "MKHOSI CDSS", "id": 38}, {"name": "Blessings Imitsan", "gender": "Male", "school": "MITUNDU SECO SCHOOL", "id": 39}, {"name": "Hezekiah Haswell", "gender": "Male", "school": "MITUNDU SECO SCHOOL", "id": 40}, {"name": "Maxwell Emson", "gender": "Male", "school": "MITUNDU SECO SCHOOL", "id": 41}, {"name": "Martha Elnesto", "gender": "Female", "school": "MITUNDU SECO SCHOOL", "id": 42}, {"name": "Nice Dyson", "gender": "Male", "school": "Chiwoko CDSS", "id": 43}, {"name": "Stella Million", "gender": "Female", "school": "Mlomba CDSS", "id": 44}, {"name": "Patience Katetha", "gender": "Female", "school": "Mitundu CDSS", "id": 45}, {"name": "Mervis Mwase", "gender": "Female", "school": "Chigodi CDSS", "id": 46}, {"name": "Yankho Chidazi", "gender": "Male", "school": "Dzenza CDSS", "id": 47}, {"name": "Precious Chigumu", "gender": "Male", "school": "Dzenza CDSS", "id": 48}, {"name": "Anthony Chimwendo", "gender": "Male", "school": "Makanya CDSS", "id": 49}, {"name": "Chisomo Jipiton", "gender": "Male", "school": "Makanya CDSS", "id": 50}, {"name": "Christopher Ancian", "gender": "Male", "school": "Makanya CDSS", "id": 51}, {"name": "Harry Kaunde", "gender": "Male", "school": "Makanya CDSS", "id": 52}, {"name": "Starko John", "gender": "Male", "school": "Makanya CDSS", "id": 53}, {"name": "Henderson Lenard", "gender": "Male", "school": "Makanya CDSS", "id": 54}, {"name": "Peter Laveck", "gender": "Male", "school": "Makanya CDSS", "id": 55}, {"name": "Channel Biliat", "gender": "Male", "school": "Makanya CDSS", "id": 56}, {"name": "Samuel  Joseph", "gender": "Male", "school": "Makanya CDSS", "id": 57}, {"name": "Brenda Mwiba", "gender": "Female", "school": "Makanya CDSS", "id": 58}, {"name": "Elia Jackson", "gender": "Male", "school": "Kalumbu CDSS", "id": 59}, {"name": "Alex  Bazale", "gender": "Male", "school": "Falls CDSS", "id": 60}, {"name": "Blessings Elliot", "gender": "Male", "school": "Falls CDSS", "id": 61}, {"name": "James  Mwale", "gender": "Male", "school": "Falls CDSS", "id": 62}, {"name": "Suleya  Balakasi", "gender": "Female", "school": "Falls CDSS", "id": 63}, {"name": "William Mwaliwa", "gender": "Male", "school": "Mzumazi CDSS", "id": 64}, {"name": "Numeri Chimbewa", "gender": "Male", "school": "Mzumazi CDSS", "id": 65}, {"name": "Faith  Banda", "gender": "Female", "school": "Mzumazi CDSS", "id": 66}, {"name": "Edward  Mbale", "gender": "Male", "school": "Bwaila ss", "id": 67}, {"name": "Kelvin Bvunguti", "gender": "Male", "school": "Bwaila ss", "id": 68}, {"name": "Emma Moses", "gender": "Female", "school": "Bwaila ss", "id": 69}, {"name": "Faith Kabwalo", "gender": "Female", "school": "Bwaila ss", "id": 70}, {"name": "Rhoda Devison", "gender": "Female", "school": "Bwaila ss", "id": 71}, {"name": "Wishez Zagwera", "gender": "Female", "school": "Bwaila ss", "id": 72}, {"name": "Francis Dickson", "gender": "Male", "school": "Masenjere CDSS", "id": 73}, {"name": "Precious Richard", "gender": "Male", "school": "Masenjere CDSS", "id": 74}, {"name": "Dyson Iman", "gender": "Male", "school": "Fatima CDSS", "id": 75}, {"name": "Mwaiwao Lupenga", "gender": "Female", "school": "Fatima CDSS", "id": 76}, {"name": "Waleke Mateyu", "gender": "Female", "school": "New Life Academy", "id": 77}, {"name": "Alinafe Kamfosi", "gender": "Female", "school": "New Life Academy", "id": 78}, {"name": "Jack Blessings", "gender": "Male", "school": "Milore CDSS", "id": 79}, {"name": "Lawrence Madalitso", "gender": "Male", "school": "Milore CDSS", "id": 80}, {"name": "Blessings Maluwa", "gender": "Male", "school": "Mitondo CDSS", "id": 81}, {"name": "Mphatso Bukhu", "gender": "Male", "school": "Mitondo CDSS", "id": 82}, {"name": "Shadreck Break", "gender": "Male", "school": "Livunzu CDSS", "id": 83}, {"name": "Fanny Maxwell", "gender": "Female", "school": "Limphangwi CDSS", "id": 84}, {"name": "Emmanuel Douglas", "gender": "Male", "school": "Limphangwi CDSS", "id": 85}, {"name": "Stephano Jonathan", "gender": "Male", "school": "Nkhate CDSS", "id": 86}, {"name": "Moses Geoffrey", "gender": "Male", "school": "Nkhate CDSS", "id": 87}, {"name": "Faith Katunga", "gender": "Female", "school": "Mfera CDSS", "id": 88}, {"name": "Nastazia Moses", "gender": "Female", "school": "Mfera CDSS", "id": 89}, {"name": "Timothy Luwembe", "gender": "Male", "school": "St Michaels CDSS", "id": 90}, {"name": "Chifuniro Kabu", "gender": "Male", "school": "St Michaels CDSS", "id": 91}, {"name": "Angela John", "gender": "Female", "school": "Penda Private High School", "id": 92}, {"name": "Vincent Makhwatha", "gender": "Male", "school": "Penda Private High School", "id": 93}, {"name": "Harnleck Patel", "gender": "Male", "school": "Chikwawa SS", "id": 94}, {"name": "Chikondi Ngilazi", "gender": "Male", "school": "Mthumba CDSS", "id": 95}, {"name": "Amos Masauko", "gender": "Male", "school": "Mthumba CDSS", "id": 96}, {"name": "Chalamba Samson", "gender": "Male", "school": "Bwabwali CDSS", "id": 97}, {"name": "Utumbe Yohane", "gender": "Male", "school": "Bwabwali CDSS", "id": 98}, {"name": "Sphiwe Taulo", "gender": "Female", "school": "Nchalo CDSS", "id": 99}, {"name": "Rabecca Mkandawire", "gender": "Female", "school": "Nchalo CDSS", "id": 100}, {"name": "Hope Limited", "gender": "Female", "school": "Mthumba CDSS", "id": 101}, {"name": "Blessings Dick", "gender": "Male", "school": "Mthumba CDSS", "id": 102}, {"name": "Allen Lomias", "gender": "Female", "school": "CHITUNDU CDSS", "id": 103}, {"name": "Andrew Daudi", "gender": "Male", "school": "CHITUNDU CDSS", "id": 104}, {"name": "Hanna Tande", "gender": "Female", "school": "CHITUNDU CDSS", "id": 105}, {"name": "Levenia Joseph", "gender": "Female", "school": "CHITUNDU CDSS", "id": 106}, {"name": "Henry Enerst", "gender": "Male", "school": "CHITUNDU CDSS", "id": 107}, {"name": "Jacob Chimera", "gender": "Male", "school": "CHAWA CDSS", "id": 108}, {"name": "Victor Gong'a", "gender": "Male", "school": "CHAWA CDSS", "id": 109}, {"name": "Emily Zuze", "gender": "Female", "school": "CHAWA CDSS", "id": 110}, {"name": "Linda Waziri", "gender": "Female", "school": "LITHIPE SECONDARY", "id": 111}, {"name": "Alick Yusufu", "gender": "Male", "school": "LITHIPE SECONDARY", "id": 112}, {"name": "Yamikani Phiri", "gender": "Male", "school": "LITHIPE SECONDARY", "id": 113}, {"name": "Andrea Postan", "gender": "Male", "school": "LITHIPE SECONDARY", "id": 114}, {"name": "Josophat Martin", "gender": "Male", "school": "LITHIPE SECONDARY", "id": 115}, {"name": "Moses Maonga", "gender": "Male", "school": "LITHIPE SECONDARY", "id": 116}, {"name": "Aida Tambala", "gender": "Female", "school": "LITHIPE SECONDARY", "id": 117}, {"name": "Gelavazio Sefasi", "gender": "Male", "school": "LITHIPE SECONDARY", "id": 118}, {"name": "Richard Paul", "gender": "Male", "school": "KASUMBU CDSS", "id": 119}, {"name": "Philimon Mark", "gender": "Male", "school": "KASUMBU CDSS", "id": 120}, {"name": "Marry Lawrent", "gender": "Female", "school": "KASUMBU CDSS", "id": 121}, {"name": "Jasten Emiliano", "gender": "Male", "school": "KASUMBU CDSS", "id": 122}, {"name": "Duncan Billy", "gender": "Male", "school": "KASUMBU CDSS", "id": 123}, {"name": "Praise German", "gender": "Female", "school": "KASUMBU CDSS", "id": 124}, {"name": "Zephania Willard", "gender": "Male", "school": "MPALALE CDSS", "id": 125}, {"name": "Brino Joseph", "gender": "Male", "school": "MPALALE CDSS", "id": 126}, {"name": "Bonface Moffat", "gender": "Male", "school": "MPALALE CDSS", "id": 127}, {"name": "Innocent Chigadula", "gender": "Male", "school": "MPALALE CDSS", "id": 128}, {"name": "Numeri Odala", "gender": "Male", "school": "MPALALE CDSS", "id": 129}, {"name": "Preciouse Phiri", "gender": "Male", "school": "MPALALE CDSS", "id": 130}, {"name": "Dumisan Chima", "gender": "Male", "school": "UMBWI SECONDARY SCHOOL", "id": 131}, {"name": "Misheck Beleson", "gender": "Male", "school": "MPHUNZI CDSS", "id": 132}, {"name": "Stern Misnda", "gender": "Male", "school": "MPHUNZI CDSS", "id": 133}, {"name": "Sayiwana Timothy", "gender": "Male", "school": "MPHUNZI CDSS", "id": 134}, {"name": "Gibson George", "gender": "Male", "school": "MPHUNZI CDSS", "id": 135}, {"name": "Clara Patrick", "gender": "Female", "school": "MPHUNZI CDSS", "id": 136}, {"name": "Janet Pelete", "gender": "Female", "school": "MPHUNZI CDSS", "id": 137}, {"name": "Connex Ba", "gender": "Female", "school": "MPHUNZI CDSS", "id": 138}, {"name": "Chikumbutso Sandfour", "gender": "Male", "school": "MKOMERA CDSS", "id": 139}, {"name": "Rob Benjamin", "gender": "Male", "school": "MKOMERA CDSS", "id": 140}, {"name": "Moses Mark", "gender": "Male", "school": "MKOMERA CDSS", "id": 141}, {"name": "Clement James", "gender": "Male", "school": "MKOMERA CDSS", "id": 142}, {"name": "Chipangano Lyson", "gender": "Male", "school": "MKOMERA CDSS", "id": 143}, {"name": "Ezekiel Mboche", "gender": "Male", "school": "MKOMERA CDSS", "id": 144}, {"name": "Tsanzo Keloviouse", "gender": "Male", "school": "MKOMERA CDSS", "id": 145}, {"name": "Blessings Banda", "gender": "Male", "school": "CHIPOKA SS", "id": 146}, {"name": "Chifuniro Luckiel", "gender": "Male", "school": "LIFIDZI CDSS", "id": 147}, {"name": "Chisomo Siyame", "gender": "Female", "school": "LIFIDZI CDSS", "id": 148}, {"name": "Jaqreen Sauti", "gender": "Female", "school": "LIFIDZI CDSS", "id": 149}, {"name": "Joseph Keston", "gender": "Male", "school": "LIFIDZI CDSS", "id": 150}, {"name": "Madalitso Andrew", "gender": "Male", "school": "LIFIDZI CDSS", "id": 151}, {"name": "Samuel Charles", "gender": "Male", "school": "LIFIDZI CDSS", "id": 152}, {"name": "Robert Willy", "gender": "Male", "school": "LIFIDZI CDSS", "id": 153}, {"name": "Samson Lungu", "gender": "Male", "school": "MAFCO CDSS", "id": 154}, {"name": "Edward Banda", "gender": "Male", "school": "MAFCO CDSS", "id": 155}, {"name": "Victor Chisomo", "gender": "Male", "school": "MAFCO CDSS", "id": 156}, {"name": "Augustine Mkoko", "gender": "Male", "school": "MAFCO CDSS", "id": 157}, {"name": "Catrina Sokasoka", "gender": "Female", "school": "MAFCO CDSS", "id": 158}, {"name": "Lonjezo Khulungira", "gender": "Male", "school": "MAFCO CDSS", "id": 159}, {"name": "Madalitso Kapereganya", "gender": "Male", "school": "MAFCO CDSS", "id": 160}, {"name": "Tiyamike Rhodrick", "gender": "Male", "school": "MALOWA CDSS", "id": 161}, {"name": "Funny Namalonda", "gender": "Female", "school": "MALOWA CDSS", "id": 162}, {"name": "Marjorie Gwazana", "gender": "Female", "school": "MALOWA CDSS", "id": 163}, {"name": "Blessings Mgawanyemba", "gender": "Male", "school": "MTAKATAKA SS", "id": 164}, {"name": "Brenda Keliass", "gender": "Female", "school": "NALIKULE SS", "id": 165}, {"name": "Vanessa Jaziel", "gender": "Female", "school": "NALIKULE SS", "id": 166}, {"name": "Kalimbika Batana", "gender": "Male", "school": "NALIKULE SS", "id": 167}, {"name": "Kadzakumanja Hastings", "gender": "Male", "school": "NALIKULE SS", "id": 168}, {"name": "Edward Philimon", "gender": "Male", "school": "NALIKULE SS", "id": 169}, {"name": "Phinifolo Joseph", "gender": "Male", "school": "NALIKULE SS", "id": 170}, {"name": "MILCA MACDONALD", "gender": "Female", "school": "KADABWAKO CDSS", "id": 171}, {"name": "BLESSINGS BICYCLE", "gender": "Male", "school": "KADABWAKO CDSS", "id": 172}, {"name": "SELLENIAH SANDRAM", "gender": "Female", "school": "LULWE CDSS", "id": 173}, {"name": "SAIBA HASSAN", "gender": "Male", "school": "LULWE CDSS", "id": 174}, {"name": "MEMORY PAUL", "gender": "Female", "school": "NTOWE CDSS", "id": 175}, {"name": "YESAYA ARNOLD", "gender": "Male", "school": "NTOWE CDSS", "id": 176}, {"name": "GRACE MOFFAT", "gender": "Female", "school": "NYACHILENDA CDSS", "id": 177}, {"name": "GIFT STUDY", "gender": "Male", "school": "NYACHILENDA CDSS", "id": 178}, {"name": "ALINAFE TOBIAS", "gender": "Female", "school": "PHOKERA CDSS", "id": 179}, {"name": "CHISOMO JUSA", "gender": "Male", "school": "PHOKERA CDSS", "id": 180}, {"name": "ANTONY GREYA", "gender": "Male", "school": "CHEKERERE CDSS", "id": 181}, {"name": "KINGSLEY CHAGWA", "gender": "Male", "school": "CHEKERERE CDSS", "id": 182}, {"name": "OMEGA GAVI", "gender": "Female", "school": "NYAMADZERE CDSS", "id": 183}, {"name": "BORNWELL ISAAC MALUNGA", "gender": "Male", "school": "NYAMADZERE CDSS", "id": 184}, {"name": "OVERTON GAUTI", "gender": "Male", "school": "KALAMBO CDSS", "id": 185}, {"name": "CHRISTINA ENERST", "gender": "Female", "school": "KALAMBO CDSS", "id": 186}, {"name": "MATHIAS BINGALA", "gender": "Male", "school": "NYACHIPERE CDSS", "id": 187}, {"name": "SAMUEL YOHANE", "gender": "Male", "school": "NYACHIPERE CDSS", "id": 188}, {"name": "SANDRAM BANDA", "gender": "Male", "school": "CHIDIDI CDSS", "id": 189}, {"name": "CHRISTINA MORISHU", "gender": "Female", "school": "CHIDIDI CDSS", "id": 190}, {"name": "MACK AARON", "gender": "Male", "school": "NYANKHWALE CDSS", "id": 191}, {"name": "TITUS SOSTEN", "gender": "Male", "school": "NSANJE SS", "id": 192}, {"name": "MUSTAPHA THOMU", "gender": "Male", "school": "NSANJE SS", "id": 193}, {"name": "IREEN BWANALI", "gender": "Female", "school": "MARANATHA ACDEMY", "id": 194}, {"name": "FRED CHIWINDI", "gender": "Male", "school": "MARANATHA ACADEMY", "id": 195}, {"name": "CHIMWEMWE DINYERO", "gender": "Female", "school": "EXPLORA ACADEMY", "id": 196}, {"name": "DEVI JAMALI", "gender": "Male", "school": "EXPLORA ACADEMY", "id": 197}, {"name": "ABRAHAM PHIRI", "gender": "Male", "school": "CHILICHAO ACADEMY", "id": 198}, {"name": "STEVEN AUSMAN", "gender": "Male", "school": "NKHANDE CDSS", "id": 199}, {"name": "KALONGA CHINDEVU", "gender": "Male", "school": "MPATSA CDSS", "id": 200}, {"name": "Aisha Kapaswiche", "gender": "Female", "school": "Mlodza CDSS", "id": 201}, {"name": "Gift Banda", "gender": "Male", "school": "Mlodza CDSS", "id": 202}, {"name": "Josephy Thawale", "gender": "Male", "school": "Mlodza CDSS", "id": 203}, {"name": "Telifa Makholo", "gender": "Female", "school": "Mlodza CDSS", "id": 204}, {"name": "Virginia Nkungula", "gender": "Female", "school": "Mlodza CDSS", "id": 205}, {"name": "Chrissy Theu", "gender": "Female", "school": "Mlodza CDSS", "id": 206}, {"name": "Joshua Banda", "gender": "Male", "school": "Mlodza CDSS", "id": 207}, {"name": "Felix Madalitso", "gender": "Male", "school": "Namitete SS", "id": 208}, {"name": "Promise Mwale", "gender": "Female", "school": "Namitete SS", "id": 209}, {"name": "Gift Positani", "gender": "Male", "school": "Namitete SS", "id": 210}, {"name": "Michael Kadammanja", "gender": "Male", "school": "Mngwangwa CDSS (8)", "id": 211}, {"name": "Richard Beaut", "gender": "Male", "school": "Mngwangwa CDSS (8)", "id": 212}, {"name": "Patrick Paul Mphanda", "gender": "Male", "school": "Mngwangwa CDSS (8)", "id": 213}, {"name": "Kennedy Biston", "gender": "Male", "school": "Mngwangwa CDSS (8)", "id": 214}, {"name": "Anoss Robert", "gender": "Male", "school": "Mngwangwa CDSS (8)", "id": 215}, {"name": "Japharee Robert", "gender": "Male", "school": "Mngwangwa CDSS (8)", "id": 216}, {"name": "Aliely Mbewe", "gender": "Male", "school": "Mngwangwa CDSS (8)", "id": 217}, {"name": "Hannah Chisale", "gender": "Female", "school": "Mngwangwa CDSS (8)", "id": 218}, {"name": "Hadwick Kaunda", "gender": "Male", "school": "Waliranji CDSS", "id": 219}, {"name": "Dalitso Kolopo", "gender": "Male", "school": "Waliranji CDSS", "id": 220}, {"name": "Frackson Stazio", "gender": "Male", "school": "Waliranji CDSS", "id": 221}, {"name": "Josephy Nepiyala", "gender": "Male", "school": "Waliranji CDSS", "id": 222}, {"name": "Mark Fred", "gender": "Male", "school": "Waliranji CDSS", "id": 223}, {"name": "Tiyamike Kalebe", "gender": "Female", "school": "Waliranji CDSS", "id": 224}, {"name": "Michael Clifton", "gender": "Male", "school": "Waliranji CDSS", "id": 225}, {"name": "Shadreck Matias", "gender": "Male", "school": "Waliranji CDSS", "id": 226}, {"name": "Blessings Kakhobwe", "gender": "Male", "school": "Waliranji CDSS", "id": 227}, {"name": "Seleman Phiri", "gender": "Male", "school": "Chinkhuti CDSS", "id": 228}, {"name": "Thomson Jailos", "gender": "Male", "school": "Chinkhuti CDSS", "id": 229}, {"name": "Hojson Seleman", "gender": "Male", "school": "Chinkhuti CDSS", "id": 230}, {"name": "Jimmy Tsamvu", "gender": "Male", "school": "Chinkhuti CDSS", "id": 231}, {"name": "Davie Katsache", "gender": "Male", "school": "Chinkhuti CDSS", "id": 232}, {"name": "Patrick Mwamondwe", "gender": "Female", "school": "Chinkhuti CDSS", "id": 233}, {"name": "Veronica Lion", "gender": "Female", "school": "Chinkhuti CDSS", "id": 234}, {"name": "Evenency Rodgers", "gender": "Female", "school": "Mtenthera CDSS", "id": 235}, {"name": "Catress Burnett", "gender": "Female", "school": "Mtenthera CDSS", "id": 236}, {"name": "Wilson Saul", "gender": "Male", "school": "Mtenthera CDSS", "id": 237}, {"name": "Patalamu Kalulu", "gender": "Male", "school": "Mtenthera CDSS", "id": 238}, {"name": "Newton Edward", "gender": "Male", "school": "Mtenthera CDSS", "id": 239}, {"name": "Kelvin Maliro", "gender": "Male", "school": "Mtenthera CDSS", "id": 240}, {"name": "Julius Cossam", "gender": "Male", "school": "Mtenthera CDSS", "id": 241}, {"name": "Jonas Gwetsani", "gender": "Male", "school": "Mtenthera CDSS", "id": 242}, {"name": "Leman Alizen", "gender": "Male", "school": "Mtenthera CDSS", "id": 243}, {"name": "Mussa Build", "gender": "Male", "school": "Mtenthera CDSS", "id": 244}, {"name": "Harold Felix", "gender": "Male", "school": "Mtenthera CDSS", "id": 245}, {"name": "Chikondi Mwale", "gender": "Male", "school": "Mtenthera CDSS", "id": 246}, {"name": "Grivin Chiwanga", "gender": "Male", "school": "Mpando CDSS", "id": 247}, {"name": "Misheck Banda", "gender": "Male", "school": "Mpando CDSS", "id": 248}, {"name": "Kennedy Foster", "gender": "Male", "school": "Mpando CDSS", "id": 249}, {"name": "Nellie Shadreck", "gender": "Female", "school": "Mpando CDSS", "id": 250}, {"name": "Chikondi Peter", "gender": "Female", "school": "Mpando CDSS", "id": 251}, {"name": "Cathelyn Kusala", "gender": "Female", "school": "Mbinzi CDSS", "id": 252}, {"name": "Yohane Yepulani", "gender": "Male", "school": "Mbinzi CDSS", "id": 253}, {"name": "Blessings Banda", "gender": "Male", "school": "Mbinzi CDSS", "id": 254}, {"name": "Alfred Anderson", "gender": "Male", "school": "Mbinzi CDSS", "id": 255}, {"name": "Gift Phiri", "gender": "Male", "school": "Mbinzi CDSS", "id": 256}, {"name": "Partson Mfune", "gender": "Male", "school": "Mbinzi CDSS", "id": 257}, {"name": "Rabecca Warren", "gender": "Female", "school": "Mbinzi CDSS", "id": 258}, {"name": "Steria Samika", "gender": "Female", "school": "Mbinzi CDSS", "id": 259}, {"name": "Grant Mtunduwatha", "gender": "Male", "school": "Magawa SS", "id": 260}, {"name": "Grevazio Tembo", "gender": "Male", "school": "Magawa SS", "id": 261}, {"name": "Hopeson Chioza", "gender": "Male", "school": "Magawa SS", "id": 262}, {"name": "James Kabungwe", "gender": "Male", "school": "Magawa SS", "id": 263}, {"name": "James Yakobe", "gender": "Male", "school": "Magawa SS", "id": 264}, {"name": "Klistle Mhlanga", "gender": "Male", "school": "Magawa SS", "id": 265}, {"name": "Macsensio Alistarico", "gender": "Male", "school": "Magawa SS", "id": 266}, {"name": "Vincent Kafera", "gender": "Male", "school": "Magawa SS", "id": 267}, {"name": "Vitumbiko Gonondo", "gender": "Male", "school": "Magawa SS", "id": 268}, {"name": "Wesley Masanjala", "gender": "Male", "school": "Magawa SS", "id": 269}, {"name": "Deborah Gawani", "gender": "Female", "school": "Gloriuos Pvt SS", "id": 270}, {"name": "BLACKSON PHIRI", "gender": "Male", "school": "NYAZA CDSS", "id": 271}, {"name": "GLADYS DZUWA", "gender": "Female", "school": "SOPA CDSS", "id": 272}, {"name": "ALEFA KAJULA", "gender": "Female", "school": "SOPA CDSS", "id": 273}, {"name": "HOPE KANTHUZI", "gender": "Male", "school": "SOPA CDSS", "id": 274}, {"name": "WILBES CHAMVEKA", "gender": "Male", "school": "SOPA CDSS", "id": 275}, {"name": "LAWRENCE CHATSIKA", "gender": "Male", "school": "SOPA CDSS", "id": 276}, {"name": "MARTHA KONYANI", "gender": "Female", "school": "CHILIMA CDSS", "id": 277}, {"name": "PAUL BANDA", "gender": "Male", "school": "CHILIMA CDSS", "id": 278}, {"name": "ROSENESS KONDWANI", "gender": "Female", "school": "CHILIMA CDSS", "id": 279}, {"name": "BRYSON LUCIANO", "gender": "Male", "school": "CHIGODI CDSS", "id": 280}, {"name": "GANIZANI PHIRI", "gender": "Male", "school": "CHIGODI CDSS", "id": 281}, {"name": "GASTONE CHISALE", "gender": "Male", "school": "CHIGODI CDSS", "id": 282}, {"name": "JAZIEL BANDA", "gender": "Male", "school": "CHIGODI CDSS", "id": 283}, {"name": "STEVEN NSELEBO", "gender": "Male", "school": "CHIGODI CDSS", "id": 284}, {"name": "PRISCA CHARLES", "gender": "Female", "school": "CHAMBIDZI CDSS", "id": 285}, {"name": "TEMWANANI CHIRWA", "gender": "Female", "school": "CHAMBIDZI CDSS", "id": 286}, {"name": "FRESHMAN ZUNDA", "gender": "Male", "school": "CHAMBIDZI CDSS", "id": 287}, {"name": "MILIAM GUNDANI", "gender": "Female", "school": "CHIPHASO CDSS", "id": 288}, {"name": "DONATA KALENGA", "gender": "Female", "school": "CHIPHASO CDSS", "id": 289}, {"name": "PENELOPE KAMFOSI", "gender": "Female", "school": "CHIPHASO CDSS", "id": 290}, {"name": "DOREEN MANKHUMBE", "gender": "Female", "school": "MALEMBO CDSS", "id": 291}, {"name": "GERALD PHILIP", "gender": "Male", "school": "MALEMBO CDSS", "id": 292}, {"name": "JAMES CHRISTOPHER", "gender": "Male", "school": "MALEMBO CDSS", "id": 293}, {"name": "MARTHA ANDERSON", "gender": "Female", "school": "MALEMBO CDSS", "id": 294}, {"name": "WONDERFUL HARRY", "gender": "Male", "school": "MALEMBO CDSS", "id": 295}, {"name": "PEMPHERO LAWRENT", "gender": "Female", "school": "MALEMBO CDSS", "id": 296}, {"name": "TIYAMIKE SAULOSI", "gender": "Female", "school": "MALEMBO CDSS", "id": 297}, {"name": "PATRICK CHRISTOPHER", "gender": "Male", "school": "MALEMBO CDSS", "id": 298}, {"name": "BORNFACE CHUNGA", "gender": "Male", "school": "SENDWE CDSS", "id": 299}, {"name": "GLADYS KAMANGA", "gender": "Female", "school": "SENDWE CDSS", "id": 300}, {"name": "Loyd Maclean", "gender": "Male", "school": "Byzanzi SS", "id": 301}, {"name": "Maligerita Bonongwe", "gender": "Female", "school": "Byzanzi SS", "id": 302}, {"name": "Deborah Makawa", "gender": "Female", "school": "Byzanzi SS", "id": 303}, {"name": "Emmanuel Lufeyo", "gender": "Male", "school": "Byzanzi SS", "id": 304}, {"name": "Beatrice Jefta", "gender": "Female", "school": "Byzanzi SS", "id": 305}, {"name": "Miliasi Charles", "gender": "Male", "school": "Chakhaza CDSS", "id": 306}, {"name": "Alick Kingston", "gender": "Male", "school": "Chamkango CDSS", "id": 307}, {"name": "James Lungu", "gender": "Male", "school": "Chamkango CDSS", "id": 308}, {"name": "Francis Kamnyamula", "gender": "Male", "school": "Chamkango CDSS", "id": 309}, {"name": "Aubrey Chikumbutso", "gender": "Male", "school": "Chamkango CDSS", "id": 310}, {"name": "Masiano Francis", "gender": "Male", "school": "Ntchis SS", "id": 311}, {"name": "Spiwe Patrick", "gender": "Female", "school": "Byzanzi SS", "id": 312}, {"name": "Madalitso Dzonzi", "gender": "Female", "school": "Chankhanga CDSS", "id": 313}, {"name": "Chikondi Kayenge", "gender": "Male", "school": "Chamkhanga CDSS", "id": 314}, {"name": "Colleta James", "gender": "Female", "school": "Simbi CDSS", "id": 315}, {"name": "Smart Edson", "gender": "Male", "school": "Simbi CDSS", "id": 316}, {"name": "Mphatso Nkhoma", "gender": "Female", "school": "Simbi CDSS", "id": 317}, {"name": "Lephart Zindikilani", "gender": "Male", "school": "Simbi CDSS", "id": 318}, {"name": "Tikondane Mkambandiyani", "gender": "Female", "school": "Simbi CDSS", "id": 319}, {"name": "Osward Zulu", "gender": "Male", "school": "Simbi CDSS", "id": 320}, {"name": "Elisher Madzialenga", "gender": "Male", "school": "Simbi CDSS", "id": 321}, {"name": "Baton Zomba", "gender": "Male", "school": "Kabwinja CDSS", "id": 322}, {"name": "Robert Kachingwe", "gender": "Male", "school": "Kabwinja CDSS", "id": 323}, {"name": "Ethel Jazeck", "gender": "Female", "school": "Kabwinja CDSS", "id": 324}, {"name": "Manase Laurant", "gender": "Male", "school": "Kabwinja CDSS", "id": 325}, {"name": "Anderson Rajah", "gender": "Male", "school": "Kabwinja CDSS", "id": 326}, {"name": "Wezz Zindondo", "gender": "Female", "school": "Kabwinja CDSS", "id": 327}, {"name": "Doreen Blessings", "gender": "Female", "school": "Chimwetsero CDSS", "id": 328}, {"name": "Feedwell Baulen", "gender": "Male", "school": "Chimwetsero CDSS", "id": 329}, {"name": "Ellerd Kachule", "gender": "Male", "school": "Chimwetsero CDSS", "id": 330}, {"name": "Vincent Leornad", "gender": "Male", "school": "Chimwetsero CDSS", "id": 331}, {"name": "Hanky Kadawe", "gender": "Male", "school": "Chimwetsero CDSS", "id": 332}, {"name": "Dorica steven", "gender": "Female", "school": "Dowa Open", "id": 333}, {"name": "Linda kachipapa", "gender": "Female", "school": "Dowa Open", "id": 334}, {"name": "Maneno Fenius", "gender": "Male", "school": "Dowa Open", "id": 335}, {"name": "Felix tivane", "gender": "Male", "school": "Dowa Open", "id": 336}, {"name": "Desire Kalenga", "gender": "Male", "school": "Kaungwe CDSS", "id": 337}, {"name": "Frank Boswell", "gender": "Male", "school": "Kaungwe CDSS", "id": 338}, {"name": "Takondwa Mwai Kameta", "gender": "Female", "school": "Chayamba SS", "id": 339}, {"name": "Lucious John", "gender": "Male", "school": "Kaungwe CDSS", "id": 340}, {"name": "Steven Gasten", "gender": "Male", "school": "Kaungwe CDSS", "id": 341}, {"name": "Ulemu Chisekese", "gender": "Male", "school": "Kaungwe CDSS", "id": 342}, {"name": "Eunice Ziku", "gender": "Female", "school": "Mauni CDSS", "id": 343}, {"name": "Holyce Meke", "gender": "Male", "school": "Mauni CDSS", "id": 344}, {"name": "Juliana Dile", "gender": "Female", "school": "Mauni CDSS", "id": 345}, {"name": "Leah Zinaumaleka", "gender": "Female", "school": "Mauni CDSS", "id": 346}, {"name": "Mphatso Nelson", "gender": "Male", "school": "Mauni CDSS", "id": 347}, {"name": "Said Kelvin", "gender": "Male", "school": "Mauni CDSS", "id": 348}, {"name": "Angelina Galanga", "gender": "Female", "school": "Mpatsa SS", "id": 349}, {"name": "Chifundo Kaponda", "gender": "Male", "school": "Mpatsa SS", "id": 350}, {"name": "Kondwani Malack", "gender": "Male", "school": "Mpatsa SS", "id": 351}, {"name": "Macdonald Blessings", "gender": "Male", "school": "Mpatsa SS", "id": 352}, {"name": "Milcah Kachigala", "gender": "Female", "school": "Mpatsa SS", "id": 353}, {"name": "Sarah Raphael", "gender": "Female", "school": "Mpatsa SS", "id": 354}, {"name": "Stanly Leonard", "gender": "Male", "school": "Mpatsa SS", "id": 355}, {"name": "Draida Kachidowo", "gender": "Female", "school": "Mpatsa SS", "id": 356}, {"name": "Francis Katenga", "gender": "Male", "school": "Robert Blake Open", "id": 357}, {"name": "Mike Rodrick", "gender": "Male", "school": "Mpando CDSS", "id": 358}, {"name": "Tryness mwase", "gender": "Female", "school": "Mpando CDSS", "id": 359}, {"name": "Dalitso Chitanda", "gender": "Male", "school": "Mpando CDSS", "id": 360}, {"name": "Rapheal Alexandaer", "gender": "Male", "school": "Mpando CDSS", "id": 361}, {"name": "Happness Elias", "gender": "Female", "school": "Mpando CDSS", "id": 362}, {"name": "Fatsani achisa", "gender": "Male", "school": "Dzoole CDSS", "id": 363}, {"name": "Nelson Elias", "gender": "Male", "school": "Dzoole CDSS", "id": 364}, {"name": "Ida Ephraim", "gender": "Female", "school": "Dzoole CDSS", "id": 365}, {"name": "Regina Isaih", "gender": "Female", "school": "Dzoole CDSS", "id": 366}, {"name": "Treaser Malach", "gender": "Female", "school": "Dzoole CDSS", "id": 367}, {"name": "Doliba Macdonard", "gender": "Female", "school": "Dzoole CDSS", "id": 368}, {"name": "Noel Mwase", "gender": "Male", "school": "Dzoole CDSS", "id": 369}, {"name": "Evelyn Nchawa", "gender": "Female", "school": "Bangula SS", "id": 370}, {"name": "bright Mugombe", "gender": "Male", "school": "Bangula SS", "id": 371}, {"name": "Naomi tsamdoka", "gender": "Female", "school": "Bangula SS", "id": 372}, {"name": "Precious fexter", "gender": "Male", "school": "St patricks ss", "id": 373}, {"name": "James luwanika", "gender": "Male", "school": "Hope christian pvt", "id": 374}, {"name": "Ester chalamanda", "gender": "Female", "school": "Chimwalila CDSS", "id": 375}, {"name": "Christina nthenthe", "gender": "Female", "school": "Chapananga SS", "id": 376}, {"name": "Chosadziwa patrick", "gender": "Male", "school": "Chapananga SS", "id": 377}, {"name": "Prisca kachaso", "gender": "Female", "school": "Ngabu SS", "id": 378}, {"name": "Bashil keneth", "gender": "Male", "school": "Kampu SS", "id": 379}, {"name": "Mary lisimba", "gender": "Female", "school": "Sadzi. CDSS", "id": 380}, {"name": "Dorothy machemba", "gender": "Female", "school": "Sadzi CDSS", "id": 381}, {"name": "Prisca chiwalo", "gender": "Female", "school": "Sadzi CDSS", "id": 382}, {"name": "Lackson twalick", "gender": "Male", "school": "Sadzi CDSS", "id": 383}, {"name": "Ziani issa", "gender": "Female", "school": "Phwadzi CDSS", "id": 384}, {"name": "Love diverson", "gender": "Male", "school": "Phwadzi CDSS", "id": 385}, {"name": "David masauko", "gender": "Male", "school": "Makande CDSS", "id": 386}, {"name": "Yohane fombe", "gender": "Male", "school": "Makande CDSS", "id": 387}, {"name": "Thole edson", "gender": "Male", "school": "Makande CDSS", "id": 388}, {"name": "Fainess mofati", "gender": "Female", "school": "Chikuli CDSS", "id": 389}, {"name": "Christopher thom", "gender": "Male", "school": "Chikuli CDSS", "id": 390}, {"name": "Praise jameson", "gender": "Male", "school": "Songani CDSS", "id": 391}, {"name": "Chikumbutso malata", "gender": "Male", "school": "Songani CDSS", "id": 392}, {"name": "Emma phiri", "gender": "Female", "school": "Domasi SS", "id": 393}, {"name": "Author kwaila", "gender": "Male", "school": "Domasi ss", "id": 394}, {"name": "Charles chimenya", "gender": "Male", "school": "Domasi SS", "id": 395}, {"name": "Ethel mtanga", "gender": "Female", "school": "Likangala ss", "id": 396}, {"name": "Davies kong\u2019a", "gender": "Male", "school": "ngabu", "id": 397}, {"name": "Christopher mkweza", "gender": "Male", "school": "Likangala ss", "id": 398}, {"name": "Wise yona", "gender": "Male", "school": "Bangula ss", "id": 399}, {"name": "William Ndalama", "gender": "Male", "school": "Mtenthera CDSS", "id": 400}, {"name": "Favour Elliot", "gender": "Female", "school": "Mary mount SS", "id": 401}]
+;
+
+/* Names that appear more than once in the database (e.g. two
+   different students sharing the same full name). For these,
+   the search UI shows the school alongside the name so the
+   correct individual can be selected, and uniqueness for
+   registration is checked by NAME (exact match), as configured. */
+const NAME_COUNTS = STUDENT_DATABASE.reduce((acc, s) => {
+  acc[s.name] = (acc[s.name] || 0) + 1;
+  return acc;
+}, {});
+const AMBIGUOUS_NAMES = new Set(Object.keys(NAME_COUNTS).filter(n => NAME_COUNTS[n] > 1));
+
+/* =========================================================
+   2. STORAGE
+   ========================================================= */
+const STORAGE_KEY = 'steam_registrations_v1';
+
+function loadRegistrations(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){
+    console.error('Failed to read registrations', e);
+    return [];
+  }
+}
+function saveRegistrations(list){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+let registrations = loadRegistrations();
+let selectedStudent = null;
+
+/* =========================================================
+   3. HELPERS
+   ========================================================= */
+function isRegistered(name){
+  // Exact name match, as specified.
+  return registrations.some(r => r.name === name);
+}
+function findRegistration(name){
+  return registrations.find(r => r.name === name);
+}
+function showToast(msg, isError){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(()=> t.className = 'toast', 2400);
+}
+
+/* =========================================================
+   4. DASHBOARD
+   ========================================================= */
+function refreshDashboard(){
+  const total = STUDENT_DATABASE.length;
+  const regCount = registrations.length;
+  const remaining = Math.max(total - regCount, 0);
+  const pct = total === 0 ? 0 : Math.round((regCount/total)*100);
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statRegistered').textContent = regCount;
+  document.getElementById('statRemaining').textContent = remaining;
+  document.getElementById('capTotal').textContent = total;
+  document.getElementById('capRegistered').textContent = regCount;
+  document.getElementById('ringPct').textContent = pct + '%';
+
+  document.getElementById('statBarReg').style.width = pct + '%';
+  document.getElementById('statBarRem').style.width = (100-pct) + '%';
+
+  const circumference = 2 * Math.PI * 62; // r=62
+  const offset = circumference - (pct/100)*circumference;
+  const ring = document.getElementById('ringFg');
+  ring.style.strokeDasharray = circumference;
+  ring.style.strokeDashoffset = offset;
+}
+
+/* =========================================================
+   5. SEARCH / AUTOCOMPLETE
+   ========================================================= */
+const searchInput = document.getElementById('searchInput');
+const suggestionsBox = document.getElementById('suggestions');
+let activeIndex = -1;
+let currentMatches = [];
+
+function renderSuggestions(query){
+  const q = query.trim().toLowerCase();
+  if(q.length === 0){
+    suggestionsBox.classList.remove('show');
+    suggestionsBox.innerHTML = '';
+    currentMatches = [];
+    return;
+  }
+  currentMatches = STUDENT_DATABASE.filter(s => s.name.toLowerCase().includes(q)).slice(0, 30);
+
+  if(currentMatches.length === 0){
+    suggestionsBox.innerHTML = '<div class="no-results">No matching name on the official list.</div>';
+    suggestionsBox.classList.add('show');
+    return;
+  }
+
+  suggestionsBox.innerHTML = currentMatches.map((s, i) => {
+    const taken = isRegistered(s.name);
+    const showSchool = AMBIGUOUS_NAMES.has(s.name);
+    return `<div class="suggestion-item" data-idx="${i}">
+      <div>
+        <div class="suggestion-name">${escapeHtml(s.name)}</div>
+        <div class="suggestion-meta">${escapeHtml(s.gender || '')}${showSchool ? ' &middot; ' + escapeHtml(s.school || '') : ''}</div>
+      </div>
+      <span class="suggestion-status ${taken ? 'taken':'open'}">${taken ? 'Registered' : 'Open'}</span>
+    </div>`;
+  }).join('');
+  suggestionsBox.classList.add('show');
+  activeIndex = -1;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+searchInput.addEventListener('input', e => renderSuggestions(e.target.value));
+searchInput.addEventListener('focus', e => { if(e.target.value) renderSuggestions(e.target.value); });
+searchInput.addEventListener('keydown', e => {
+  const items = suggestionsBox.querySelectorAll('.suggestion-item');
+  if(e.key === 'ArrowDown'){ e.preventDefault(); activeIndex = Math.min(activeIndex+1, items.length-1); updateActive(items); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); activeIndex = Math.max(activeIndex-1, 0); updateActive(items); }
+  else if(e.key === 'Enter'){ e.preventDefault(); if(activeIndex >= 0 && currentMatches[activeIndex]) selectStudent(currentMatches[activeIndex]); }
+  else if(e.key === 'Escape'){ suggestionsBox.classList.remove('show'); }
+});
+function updateActive(items){
+  items.forEach(it => it.classList.remove('kbd-active'));
+  if(items[activeIndex]){
+    items[activeIndex].classList.add('kbd-active');
+    items[activeIndex].scrollIntoView({block:'nearest'});
+  }
+}
+suggestionsBox.addEventListener('click', e => {
+  const item = e.target.closest('.suggestion-item');
+  if(!item) return;
+  const idx = parseInt(item.dataset.idx, 10);
+  if(currentMatches[idx]) selectStudent(currentMatches[idx]);
+});
+document.addEventListener('click', e => {
+  if(!e.target.closest('.search-wrap')) suggestionsBox.classList.remove('show');
+});
+
+function selectStudent(student){
+  selectedStudent = student;
+  searchInput.value = '';
+  suggestionsBox.classList.remove('show');
+
+  document.getElementById('fFullName').value = student.name;
+  document.getElementById('fGender').value = student.gender || '';
+  document.getElementById('fSchool').value = student.school || '';
+
+  document.getElementById('selectedWho').textContent = student.name;
+  document.getElementById('selectedMeta').textContent =
+    [student.gender, student.school].filter(Boolean).join(' · ');
+  document.getElementById('selectedBanner').classList.remove('hidden');
+
+  hideAlerts();
+
+  if(isRegistered(student.name)){
+    const existing = findRegistration(student.name);
+    showFormError(`${student.name} is already registered (submitted ${new Date(existing.timestamp).toLocaleString()}). Each student may only register once.`);
+    setSubmitEnabled(false);
+  } else {
+    setSubmitEnabled(true);
+  }
+}
+
+document.getElementById('clearSelection').addEventListener('click', () => {
+  selectedStudent = null;
+  document.getElementById('selectedBanner').classList.add('hidden');
+  document.getElementById('fFullName').value = '';
+  document.getElementById('fGender').value = '';
+  document.getElementById('fSchool').value = '';
+  hideAlerts();
+  setSubmitEnabled(true);
+  searchInput.focus();
+});
+
+function setSubmitEnabled(enabled){
+  document.getElementById('submitBtn').disabled = !enabled;
+  document.getElementById('submitBtn').style.opacity = enabled ? '1' : '0.5';
+  document.getElementById('submitBtn').style.cursor = enabled ? 'pointer' : 'not-allowed';
+}
+
+/* =========================================================
+   6. FORM VALIDATION + SUBMISSION
+   ========================================================= */
+function hideAlerts(){
+  document.getElementById('formError').classList.remove('show');
+  document.getElementById('formSuccess').classList.remove('show');
+}
+function showFormError(msg){
+  document.getElementById('formSuccess').classList.remove('show');
+  document.getElementById('formErrorText').textContent = msg;
+  document.getElementById('formError').classList.add('show');
+}
+function showFormSuccess(msg){
+  document.getElementById('formError').classList.remove('show');
+  document.getElementById('formSuccessText').textContent = msg;
+  document.getElementById('formSuccess').classList.add('show');
+}
+
+document.getElementById('regForm').addEventListener('submit', e => {
+  e.preventDefault();
+  hideAlerts();
+  clearFieldErrors();
+
+  if(!selectedStudent){
+    showFormError('Please search for and select your name from the official list first.');
+    return;
+  }
+
+  if(isRegistered(selectedStudent.name)){
+    showFormError(`${selectedStudent.name} is already registered. Duplicate registrations are not allowed.`);
+    return;
+  }
+
+  const phone = document.getElementById('fPhone').value.trim();
+  const whatsapp = document.getElementById('fWhatsapp').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+  const formClass = document.getElementById('fFormClass').value.trim();
+  const emName = document.getElementById('fEmName').value.trim();
+  const emPhone = document.getElementById('fEmPhone').value.trim();
+  const tshirt = document.getElementById('fTshirt').value;
+  const notes = document.getElementById('fNotes').value.trim();
+
+  let valid = true;
+  if(phone.length < 7){ setFieldError('errPhone', 'Enter a valid phone number.'); valid = false; }
+  if(emName.length < 2){ setFieldError('errEmName', 'Enter an emergency contact name.'); valid = false; }
+  if(emPhone.length < 7){ setFieldError('errEmPhone', 'Enter a valid emergency contact number.'); valid = false; }
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    showFormError('Please enter a valid email address, or leave it blank.');
+    valid = false;
+  }
+  if(!valid) return;
+
+  const record = {
+    id: selectedStudent.id,
+    name: selectedStudent.name,
+    gender: selectedStudent.gender || '',
+    school: selectedStudent.school || '',
+    phone, whatsapp, email, formClass,
+    emergencyName: emName,
+    emergencyPhone: emPhone,
+    tshirt, notes,
+    timestamp: new Date().toISOString()
+  };
+
+  registrations.push(record);
+  saveRegistrations(registrations);
+  refreshDashboard();
+  renderRoll();
+
+  showFormSuccess(`${selectedStudent.name} has been successfully registered.`);
+  showToast('Registration saved');
+
+  document.getElementById('regForm').reset();
+  selectedStudent = null;
+  document.getElementById('selectedBanner').classList.add('hidden');
+  document.getElementById('fFullName').value = '';
+  document.getElementById('fGender').value = '';
+  document.getElementById('fSchool').value = '';
+  setSubmitEnabled(true);
+});
+
+function setFieldError(id, msg){ document.getElementById(id).textContent = msg; }
+function clearFieldErrors(){
+  ['errPhone','errEmName','errEmPhone'].forEach(id => document.getElementById(id).textContent = '');
+}
+
+/* =========================================================
+   7. TABS
+   ========================================================= */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    if(tab.dataset.tab === 'roll') renderRoll();
+  });
+});
+
+/* =========================================================
+   8. FULL ROLL TABLE
+   ========================================================= */
+const rollSearch = document.getElementById('rollSearch');
+const rollFilter = document.getElementById('rollFilter');
+rollSearch.addEventListener('input', renderRoll);
+rollFilter.addEventListener('change', renderRoll);
+
+function renderRoll(){
+  const q = rollSearch.value.trim().toLowerCase();
+  const filter = rollFilter.value;
+  const body = document.getElementById('rollBody');
+
+  let rows = STUDENT_DATABASE.map(s => ({...s, registered: isRegistered(s.name)}));
+
+  if(q){
+    rows = rows.filter(s =>
+      s.name.toLowerCase().includes(q) || (s.school || '').toLowerCase().includes(q)
+    );
+  }
+  if(filter === 'reg') rows = rows.filter(s => s.registered);
+  if(filter === 'not') rows = rows.filter(s => !s.registered);
+
+  if(rows.length === 0){
+    body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#8A8470; padding:24px;">No students match this search.</td></tr>';
+  } else {
+    body.innerHTML = rows.map(s => `
+      <tr>
+        <td>${escapeHtml(s.name)}</td>
+        <td>${escapeHtml(s.gender || '—')}</td>
+        <td>${escapeHtml(s.school || '—')}</td>
+        <td><span class="pill ${s.registered ? 'reg':'not'}">${s.registered ? 'Registered':'Not registered'}</span></td>
+      </tr>
+    `).join('');
+  }
+  document.getElementById('rollCount').textContent = `Showing ${rows.length} of ${STUDENT_DATABASE.length} students`;
+}
+
+/* =========================================================
+   9. EXPORT / IMPORT
+   ========================================================= */
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  if(registrations.length === 0){ showToast('No registrations to export yet', true); return; }
+  const headers = ['Name','Gender','School','Phone','WhatsApp','Email','Form/Class','Emergency Contact','Emergency Phone','T-Shirt','Notes','Timestamp'];
+  const rows = registrations.map(r => [
+    r.name, r.gender, r.school, r.phone, r.whatsapp, r.email, r.formClass,
+    r.emergencyName, r.emergencyPhone, r.tshirt, r.notes, r.timestamp
+  ]);
+  const csv = [headers, ...rows].map(row =>
+    row.map(cell => `"${String(cell || '').replace(/"/g,'""')}"`).join(',')
+  ).join('\n');
+  downloadBlob(csv, 'registrations.csv', 'text/csv');
+  showToast('CSV exported');
+});
+
+document.getElementById('exportPdfBtn').addEventListener('click', () => {
+  if(registrations.length === 0){ showToast('No registrations to export yet', true); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape' });
+  doc.setFontSize(14);
+  doc.text('STEAM Day Registration — Registered Students', 14, 14);
+  doc.setFontSize(9);
+  doc.text(`Generated: ${new Date().toLocaleString()}  |  Total registered: ${registrations.length} of ${STUDENT_DATABASE.length}`, 14, 20);
+
+  let y = 30;
+  const colX = [14, 70, 95, 145, 175, 205, 235, 260];
+  const headers = ['Name','Gender','School','Phone','WhatsApp','Emergency','Em. Phone','T-Shirt'];
+  doc.setFontSize(8);
+  doc.setFont(undefined, 'bold');
+  headers.forEach((h,i) => doc.text(h, colX[i], y));
+  doc.setFont(undefined, 'normal');
+  y += 5;
+  doc.setLineWidth(0.1);
+  doc.line(14, y-3, 280, y-3);
+
+  registrations.forEach(r => {
+    if(y > 190){ doc.addPage(); y = 18; }
+    const vals = [r.name, r.gender, r.school, r.phone, r.whatsapp, r.emergencyName, r.emergencyPhone, r.tshirt];
+    vals.forEach((v,i) => doc.text(String(v || '-').substring(0, 28), colX[i], y));
+    y += 6;
+  });
+
+  doc.save('registrations.pdf');
+  showToast('PDF exported');
+});
+
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try{
+      const data = JSON.parse(evt.target.result);
+      if(!Array.isArray(data)) throw new Error('Invalid format');
+      registrations = data;
+      saveRegistrations(registrations);
+      refreshDashboard();
+      renderRoll();
+      showToast(`Imported ${data.length} registration(s)`);
+    }catch(err){
+      showToast('Could not read this file. Expected a JSON backup.', true);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(!confirm('This will permanently delete all saved registrations on this device. Export a backup first if needed. Continue?')) return;
+  registrations = [];
+  saveRegistrations(registrations);
+  refreshDashboard();
+  renderRoll();
+  showToast('All registration data cleared');
+});
+
+function downloadBlob(content, filename, mime){
+  const blob = new Blob([content], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* =========================================================
+   10. INIT
+   ========================================================= */
+refreshDashboard();
+renderRoll();
+</script>
+</body>
+</html>
